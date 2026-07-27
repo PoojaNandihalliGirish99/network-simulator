@@ -3,7 +3,7 @@ from node import Node
 from network import Network
 
 
-network = Network()
+network = Network(loss=0.0, delay=1000)
 
 client = Node("client", network)
 server = Node("server", network)
