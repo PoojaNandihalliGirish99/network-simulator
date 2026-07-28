@@ -2,7 +2,7 @@
 # Network Protocol Simulator
 
 ## 🚀 AIM
-✅ Add latency and packet drop simulation
+✅ Add latency and packet drop simulation  
 ✅ Implement TCP/UDP simulation
 
 ## 🧠 Components
