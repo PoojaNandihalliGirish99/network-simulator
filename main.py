@@ -3,7 +3,7 @@ from node import Node
 from network import Network
 from tcp_protocol import TcpProtocol
 
-network = Network(loss=0.0)
+network = Network(loss=1)
 tcp = TcpProtocol()
 
 client = Node("client", network, tcp)
