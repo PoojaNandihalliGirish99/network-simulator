@@ -7,8 +7,14 @@ class TcpProtocol(Protocol):
         self.seq_num = 1
         self.unacked_packets = {}  # seq → { "packet": packet, "time": timestamp }
         self.timeout = 1 #seconds : wait time before retry
+        self.window_size = 3
     
     def send(self, node, dest, data):
+
+        if len(self.unacked_packets) > self.window_size:
+            print(f"[TCP] Window full, cannot send")
+            return
+        
         packet = Packet(src=node.name, dest=dest, data=data, seq=self.seq_num)
         print(f"[TCP] Creating Packet")
         node.send(packet)
