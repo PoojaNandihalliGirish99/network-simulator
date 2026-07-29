@@ -5,7 +5,7 @@ import time
 class TcpProtocol(Protocol):
     def __init__(self):
         self.seq_num = 1
-        self.unacked_packets = {}  #seq → packet : packets waiting for ACK
+        self.unacked_packets = {}  # seq → { "packet": packet, "time": timestamp }
         self.timeout = 1 #seconds : wait time before retry
     
     def send(self, node, dest, data):
@@ -16,16 +16,10 @@ class TcpProtocol(Protocol):
         seq = self.seq_num
 
         #Track unacknowledged packet
-        self.unacked_packets[seq] = packet
-
-        #Wait for ACK (blocking action)
-        time.sleep(self.timeout)
-
-        #Check if ACK received
-        if seq in self.unacked_packets:
-            print(f"[TCP] Timeout for seq={seq}, retransmitting...")
-            node.send(packet)
-
+        self.unacked_packets[seq] = {
+            "packet": packet,
+            "time": time.time()
+            }
 
         self.seq_num += 1
 
@@ -53,3 +47,17 @@ class TcpProtocol(Protocol):
             #remove from unacked_packets dict
             if acked_seq in self.unacked_packets:
                 del self.unacked_packets[acked_seq]
+
+    def check_timeouts(self, node):
+        current_time = time.time()
+
+        for seq, info in list(self.unacked_packets.items()):
+
+            elapsed = current_time - info["time"]
+
+            if elapsed > self.timeout:
+                print(f"[TCP] Timeout for seq={seq}, retransmitting...")
+
+                node.send(info["packet"])
+                if seq in self.unacked_packets:
+                    self.unacked_packets[seq]["time"] = current_time
